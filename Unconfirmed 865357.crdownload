@@ -1,0 +1,87 @@
+# ============================================================
+# CODTECH IT SOLUTIONS - AI INTERNSHIP
+# Intern ID   : CITS4715
+# Intern Name : Sanskruti Vijay Gulghane
+# Project     : Iris Flower Classification
+# Domain      : Artificial Intelligence
+# Duration    : 4 Weeks (14 June 2026 - 12 July 2026)
+# ============================================================
+
+# Import required libraries
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import (accuracy_score, classification_report,
+                             confusion_matrix)
+
+# ── 1. Load Dataset ──────────────────────────────────────────
+iris = load_iris()
+df = pd.DataFrame(iris.data, columns=iris.feature_names)
+df['species'] = iris.target
+df['species_name'] = df['species'].map({0: 'Setosa', 1: 'Versicolor', 2: 'Virginica'})
+
+print("=== Dataset Overview ===")
+print(df.head())
+print(f"\nShape: {df.shape}")
+print(f"\nClass distribution:\n{df['species_name'].value_counts()}")
+
+# ── 2. Exploratory Data Analysis (EDA) ───────────────────────
+plt.figure(figsize=(10, 6))
+sns.pairplot(df, hue='species_name', palette='Set2')
+plt.suptitle('Iris Dataset - Pairplot', y=1.02)
+plt.savefig('iris_pairplot.png', bbox_inches='tight', dpi=100)
+plt.close()
+print("\n[Saved] iris_pairplot.png")
+
+# ── 3. Feature & Label Split ──────────────────────────────────
+X = df[iris.feature_names]   # Features
+y = df['species']             # Labels
+
+# ── 4. Train-Test Split (80/20) ───────────────────────────────
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42)
+
+# ── 5. Feature Scaling ────────────────────────────────────────
+scaler = StandardScaler()
+X_train = scaler.fit_transform(X_train)
+X_test  = scaler.transform(X_test)
+
+# ── 6. Model Training (K-Nearest Neighbors) ───────────────────
+model = KNeighborsClassifier(n_neighbors=5)
+model.fit(X_train, y_train)
+
+# ── 7. Prediction & Evaluation ────────────────────────────────
+y_pred = model.predict(X_test)
+
+accuracy = accuracy_score(y_test, y_pred)
+print(f"\n=== Model Accuracy: {accuracy * 100:.2f}% ===")
+print("\nClassification Report:")
+print(classification_report(y_test, y_pred,
+      target_names=['Setosa', 'Versicolor', 'Virginica']))
+
+# ── 8. Confusion Matrix Plot ──────────────────────────────────
+cm = confusion_matrix(y_test, y_pred)
+plt.figure(figsize=(6, 5))
+sns.heatmap(cm, annot=True, fmt='d', cmap='Blues',
+            xticklabels=['Setosa', 'Versicolor', 'Virginica'],
+            yticklabels=['Setosa', 'Versicolor', 'Virginica'])
+plt.title('Confusion Matrix - Iris Classification')
+plt.xlabel('Predicted')
+plt.ylabel('Actual')
+plt.tight_layout()
+plt.savefig('iris_confusion_matrix.png', dpi=100)
+plt.close()
+print("[Saved] iris_confusion_matrix.png")
+
+# ── 9. Predict on New Sample ──────────────────────────────────
+sample = np.array([[5.1, 3.5, 1.4, 0.2]])   # Example: Setosa
+sample_scaled = scaler.transform(sample)
+prediction = model.predict(sample_scaled)
+species_map = {0: 'Setosa', 1: 'Versicolor', 2: 'Virginica'}
+print(f"\nSample Prediction: {species_map[prediction[0]]}")
